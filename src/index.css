@@ -295,6 +295,14 @@ a:hover {
 }
 
 /* New animations */
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+.blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;

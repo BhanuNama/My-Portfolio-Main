@@ -1,9 +1,34 @@
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const HeroIntro = () => {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [subtitleText, setSubtitleText] = useState('');
+
+  // Framer Motion variants for staggered letter reveal
+  const titleContainerVariants = {
+    hidden: { opacity: 0, y: -20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.4,
+        when: 'beforeChildren',
+        staggerChildren: 0.05,
+        delayChildren: 0.15
+      }
+    }
+  };
+
+  const letterVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.35, ease: 'easeOut' }
+    }
+  };
 
   useEffect(() => {
     // 3D tilt effect for the title
@@ -18,26 +43,25 @@ const HeroIntro = () => {
     };
 
     window.addEventListener('mousemove', handleMouseMove);
-    
-    // Type animation for the subtitle
-    const text = "I build things for the web.";
-    const subtitle = document.getElementById('subtitle');
+
+    // Type animation for the subtitle (React state-based)
+    const text = 'I build things for the web.';
     let charIndex = 0;
-    
-    if (subtitle) {
-      subtitle.textContent = '';
-      const typeAnimation = setInterval(() => {
+    const typeInterval = setInterval(() => {
+      setSubtitleText(prev => {
         if (charIndex < text.length) {
-          subtitle.textContent += text.charAt(charIndex);
+          const next = prev + text.charAt(charIndex);
           charIndex++;
-        } else {
-          clearInterval(typeAnimation);
+          return next;
         }
-      }, 100);
-    }
-    
+        clearInterval(typeInterval);
+        return prev;
+      });
+    }, 100);
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      clearInterval(typeInterval);
     };
   }, []);
 
@@ -55,12 +79,21 @@ const HeroIntro = () => {
       <motion.h1 
         ref={titleRef}
         className="text-5xl md:text-7xl font-bold text-lightest-slate mb-4 transition-transform duration-200 bg-gradient-to-r from-teal via-lightest-slate to-white bg-clip-text text-transparent"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
+        variants={titleContainerVariants}
+        initial="hidden"
+        animate="visible"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        Bhanu Nama.
+        {"Bhanu Nama.".split('').map((char, index) => (
+          <motion.span
+            key={index}
+            className={char === ' ' ? 'inline-block w-2' : 'inline-block'}
+            variants={letterVariants}
+            whileHover={{ y: -2 }}
+          >
+            {char}
+          </motion.span>
+        ))}
       </motion.h1>
       
       <motion.h2 
@@ -70,7 +103,8 @@ const HeroIntro = () => {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.5 }}
       >
-        
+        {subtitleText}
+        <span className="blink">|</span>
       </motion.h2>
       
       <motion.p 
